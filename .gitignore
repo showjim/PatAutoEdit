@@ -16,3 +16,4 @@
 project/
 workDir/
 /test/__pycache__
+*.pyc
