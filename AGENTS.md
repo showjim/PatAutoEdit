@@ -57,8 +57,8 @@ has no automated check, describe how you verified it.
   a public contract; a future agent skill will call the CLI.
 - PyPI releases use GitHub Actions trusted publishing in
   `.github/workflows/publish.yml`. Push a `V*` tag; no PyPI token is stored.
-  The same tag builds `PAE.exe` with PyInstaller on Windows and attaches it
-  to the GitHub Release.
+  The same tag builds `PatAutoEdit.exe` with PyInstaller on Windows and
+  attaches it to the GitHub Release.
 - One CSV row is one operation. Rows sharing a `Pattern` form a chain applied
   top to bottom. `README.md` is the source of truth for the format.
 - `Sample/` fixtures and the CSV format are user-facing contracts: ask before
