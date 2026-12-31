@@ -3,43 +3,44 @@ name: Docker Image CI
 on:
   push:
     tags:
-      - V*
-  # Allows you to run this workflow manually from the Actions tab
+      - "V[0-9]*"
+      - "v[0-9]*"
   workflow_dispatch:
-    inputs:
-      logLevel:
-        description: "Log level"
-        required: true
-        default: "warning"
-      tags:
-        description: "Test scenario tags"
 
 jobs:
-
   build:
-
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
 
     steps:
-    - name: Checkout Repo
-      uses: actions/checkout@v4
-    - name: Login to DockerHub
-      uses: docker/login-action@v3
-      with:
-        # GitHub Repo => Settings => Secrets 增加 docker hub 登录密钥信息
-        # DOCKERHUB_USERNAME 是 docker hub 账号名.
-        # DOCKERHUB_TOKEN: docker hub => Account Setting => Security 创建.
-        username: ${{ secrets.DOCKERHUB_USERNAME }}
-        password: ${{ secrets.DOCKERHUB_TOKEN }}
-    # 通过 git 命令获取当前 tag 信息, 存入环境变量 APP_VERSION
-    - name: Generate App Version
-      run: echo APP_VERSION=`git describe --tags --always` >> $GITHUB_ENV
-    # 构建 Docker 并推送到 Docker hub
-    - name: Build and push the Docker image
-      uses: docker/build-push-action@v5
-      with:
+      - name: Checkout Repo
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate image metadata
+        run: |
+          echo "APP_VERSION=$(git describe --tags --always)" >> "$GITHUB_ENV"
+          echo "IMAGE_NAME=ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+
+      - name: Build and push the Docker image
+        uses: docker/build-push-action@v6
+        with:
           push: true
           tags: |
-            showjimzc/edit_pat_webapp:${{ env.APP_VERSION }}
-            showjimzc/edit_pat_webapp:latest
-      # run: docker build . --file Dockerfile --tag my-image-name:$(date +%s)
+            ${{ env.IMAGE_NAME }}:${{ env.APP_VERSION }}
+            ${{ env.IMAGE_NAME }}:latest
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}

@@ -1,6 +1,6 @@
 services:
   pae:
-    image: showjimzc/edit_pat_webapp:latest
+    image: ghcr.io/showjim/patautoedit:latest
     pull_policy: always
     container_name: patAutoEditTool
     environment:
