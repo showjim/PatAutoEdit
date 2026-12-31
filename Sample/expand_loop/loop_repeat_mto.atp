@@ -1,0 +1,17 @@
+// Synthetic MTO pattern: one counter (c0) drives both loops and repeats.
+import tset idle, rd, wr;
+
+srm_vector ( $tset, en, rw, addr, dq )
+{
+set_msb 64         > idle  1  1  00000000  XXXXXXXX ;
+set c0 64          > idle  1  1  00000000  XXXXXXXX ;
+repeat c0          > wr    0  0  DDDDDDDD  DDDDDDDD ;
+pass_a:
+loop c0            > rd    0  1  DDDDDDDD  EEEEEEEE ;
+end_loop pass_a    > wr    0  0  DDDDDDDD  DDDDDDDD ;
+pass_b:
+loop c0            > rd    0  1  DDDDDDDD  EEEEEEEE ;
+end_loop pass_b    > wr    0  0  DDDDDDDD  DDDDDDDD ;
+repeat c0          > rd    0  1  DDDDDDDD  EEEEEEEE ;
+halt               > idle  1  1  00000000  XXXXXXXX ;
+}

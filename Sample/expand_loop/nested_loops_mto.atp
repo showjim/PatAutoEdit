@@ -1,0 +1,27 @@
+// Synthetic nested loops pattern for single mode
+// Demonstrates outer/inner loops and comma-combined opcodes (stv)
+import tset rd, wr;
+
+srm_vector
+nested_loop_mod ( $tset, xaddr, yaddr, dq, rw, en )
+{
+// Phase 1: write pass
+set_msb 8          > rd  0000  0000  XXXXXXXX  1  1 ;
+set c0 4           > rd  0000  0000  XXXXXXXX  1  1 ;
+set c1 8           > rd  0000  0000  XXXXXXXX  1  1 ;
+outer_wr:
+loop c0            > wr  DDDD  DDDD  DDDDDDDD  0  0 ;
+inner_wr:
+loop c1            > wr  DDDD  DDDD  DDDDDDDD  0  0 ;
+end_loop inner_wr  > wr  DDDD  DDDD  DDDDDDDD  0  0 ;
+end_loop outer_wr  > wr  DDDD  DDDD  DDDDDDDD  0  0 ;
+// Phase 2: read pass with stv combined on counter/loop opcodes
+set c1 8, stv      > rd  0000  0000  XXXXXXXX  1  1 ;
+outer_rd:
+loop c0, stv       > rd  DDDD  DDDD  EEEEEEEE  1  0 ;
+inner_rd:
+loop c1, stv       > rd  DDDD  DDDD  EEEEEEEE  1  0 ;
+end_loop inner_rd, stv > rd  DDDD  DDDD  EEEEEEEE  1  0 ;
+end_loop outer_rd, stv > rd  DDDD  DDDD  EEEEEEEE  1  0 ;
+halt               > rd  0000  0000  XXXXXXXX  1  1 ;
+}
