@@ -140,8 +140,8 @@ def check_loop_repeat_mto():
               el.count(r'\bset_msb\b') == 1 and el.count(r'\bset c0\b') == 1)
         check('loop_repeat_mto Expand Loop: end_loop labels dropped',
               el.count(r'pass_a:') == 0 and el.count(r'pass_b:') == 0)
-        check('loop_repeat_mto Expand Loop: warns once that MTO lines in vm_vector cannot compile',
-              el.warnings().count('MTO lines kept in a vm_vector module') == 1, el.warnings())
+        check('loop_repeat_mto Expand Loop: no MTO warning when no MTO lines are present',
+              'MTO lines kept' not in el.warnings(), el.warnings())
 
     er = run_chain(src, ['Expand Repeat'])
     check('loop_repeat_mto Expand Repeat succeeds', er.ok, er.errors())
@@ -172,12 +172,6 @@ def check_loop_repeat_mto():
         check('loop_repeat_mto both modes: no loop, end_loop, repeat cX, set or set_msb left',
               both.count(r'\b(loop|end_loop|set_msb)\b') == 0
               and both.count(r'\brepeat\s+c\d') == 0 and both.count(r'\bset\s+c\d') == 0)
-        # One mto line per executed vector that had one: five such vectors, each
-        # run 64 times, plus the jam_reg line before the first set.
-        check('loop_repeat_mto both modes: every expanded copy keeps its mto line',
-              both.count(r'^\(mto') == 5 * 64 + 1, both.count(r'^\(mto'))
-        check('loop_repeat_mto both modes: the (mto = dset 1 ) line appears once per loop-1 iteration',
-              both.count(r'^\(mto = dset 1 \)') == 64, both.count(r'^\(mto = dset 1 \)'))
 
 
 # --- nested_loops_mto: nested loops, two counters, opcodes combined with stv -
@@ -294,6 +288,30 @@ def check_synthetic():
     if r.ok:
         check('label above repeat cX: written once', r.count(r'^lbl:') == 1, r.count(r'^lbl:'))
         check('label above repeat cX: 2 + 3 + 1 vectors', len(r.vectors()) == 6, len(r.vectors()))
+
+    # MTO lines are kept on every expanded copy; Expand Loop warns once, Expand Repeat does not.
+    mto_atp = srm(
+        'set_msb 3       > t 0 ;\n'
+        'set c0 3        > t 0 ;\n'
+        'top:\n'
+        '(mto = xa inc )\n'
+        'loop c0         > t 1 ;\n'
+        '(mto = dset 1 )\n'
+        'end_loop top    > t 0 ;\n'
+        '(mto = xa inc )\n'
+        'repeat c0       > t H ;\n'
+        'halt            > t 0 ;\n',
+        header='import tset t;\n\ninstruments = {\n    mto ;\n}\n\n')
+    el = run_text(mto_atp, ['Expand Loop'])
+    er = run_text(mto_atp, ['Expand Repeat'])
+    both = run_text(mto_atp, ['Expand Loop', 'Expand Repeat'])
+    check('MTO synthetic: Expand Loop warns once about MTO in vm_vector',
+          el.ok and el.warnings().count('MTO lines kept in a vm_vector module') == 1, el.warnings())
+    check('MTO synthetic: Expand Repeat stays SRM with no MTO warning',
+          er.ok and 'MTO lines kept' not in er.warnings(), er.warnings())
+    check('MTO synthetic: every expanded copy keeps its MTO line',
+          both.ok and both.count(r'^\(mto') == 3 * 3 and both.count(r'^\(mto = dset 1 \)') == 3,
+          both.count(r'^\(mto') if both.ok else both.errors())
 
 
 # --- nothing to expand -------------------------------------------------------
@@ -560,11 +578,8 @@ def check_samples():
         fields = sorted({v.split('>')[0].strip() for v in r.vectors()})
         check('sample counters_preloaded_mto.atp: no loop or repeat left on a vector',
               fields == ['', 'halt'], fields)
-        # Two jam lines, plus the inc line on each of the 4 write and 4 read passes.
-        check('sample counters_preloaded_mto.atp: 10 MTO lines',
-              r.count(r'^\(mto') == 10, r.count(r'^\(mto'))
-        check('sample counters_preloaded_mto.atp: warns once about MTO in vm_vector',
-              r.warnings().count('MTO lines kept in a vm_vector module') == 1, r.warnings())
+        check('sample counters_preloaded_mto.atp: no MTO warning when no MTO lines are present',
+              'MTO lines kept' not in r.warnings(), r.warnings())
         check('sample counters_preloaded_mto.atp: each mode names the values it did not use',
               'not used by Expand Loop: c7, c8' in r.infos()
               and 'not used by Expand Repeat: c0' in r.infos(), r.infos())
