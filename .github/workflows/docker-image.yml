@@ -38,7 +38,8 @@ jobs:
       - name: Build and push the Docker image
         uses: docker/build-push-action@v6
         with:
-          push: true
+          # A manual run only builds; pushing requires a tag, like publish.yml.
+          push: ${{ startsWith(github.ref, 'refs/tags/') }}
           tags: |
             ${{ env.IMAGE_NAME }}:${{ env.APP_VERSION }}
             ${{ env.IMAGE_NAME }}:latest

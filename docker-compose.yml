@@ -6,8 +6,8 @@ services:
     environment:
       - TZ=Asia/Shanghai
     volumes:
-      - /home/jerry/workDir:/app/workDir
-      - /home/jerry/Output:/app/Output
+      - ./workDir:/app/workDir
+      - ./Output:/app/Output
     restart: always
     ports:
       - 8501:8501

@@ -1,0 +1,7 @@
+Instance,Pattern,Status,Process Type,Pin or Method,Cycle,User String
+,loop_repeat.atp,,Expand Loop,,,
+,loop_repeat.atp,,Expand Repeat,,,
+,counters_set_in_atp.atp,,Expand Loop,,,
+,counters_set_in_atp.atp,,Expand Repeat,,,
+,counters_preloaded.atp,,Expand Loop,,,c0=4; c7=3; c8=2
+,counters_preloaded.atp,,Expand Repeat,,,c0=4; c7=3; c8=2

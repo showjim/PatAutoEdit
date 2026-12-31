@@ -27,7 +27,7 @@ from patautoedit.pattern_processor import edit_pattern  # noqa: E402
 
 FIXTURES = os.path.join(REPO, 'Sample', 'expand_loop')
 SAMPLE_ATP = os.path.join(REPO, 'Sample', 'Sample_ATP.atp')
-SIMPLE_CSV = os.path.join(REPO, 'Sample', 'Sample_ATP - simple.csv')
+EXPAND_LOOP_CSV = os.path.join(FIXTURES, 'expand_loop - simple.csv')
 
 _failures = []
 
@@ -523,11 +523,11 @@ def check_preloaded_counters():
 # --- the samples shipped in Sample/expand_loop, run from the sample CSV -------
 
 def run_sample_rows(name):
-    """Run the rows Sample_ATP - simple.csv has for Sample/expand_loop/<name>.
+    """Run the rows expand_loop - simple.csv has for Sample/expand_loop/<name>.
 
     Returns (the rows' modes, the Run), so the check proves the CSV rows and
     the sample file work together the way the README says."""
-    ops = [op for op in analyse_merge_config(SIMPLE_CSV, Logger()) if op['ATPFile'] == name]
+    ops = [op for op in analyse_merge_config(EXPAND_LOOP_CSV, Logger()) if op['ATPFile'] == name]
     cwd = os.getcwd()
     work = tempfile.mkdtemp(prefix='pae_sample_')
     try:

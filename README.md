@@ -43,8 +43,9 @@ patautoedit check config.csv --atp-dir path/to/atps
 patautoedit modes
 ```
 
-In a repo checkout, `Sample/` holds example ATPs. The counter examples are in
-`Sample/expand_loop/`.
+In a repo checkout, `Sample/` holds example ATPs and its config
+`Sample/Sample_ATP - simple.csv`. The counter examples are in
+`Sample/expand_loop/` with `Sample/expand_loop/expand_loop - simple.csv`.
 
 - `run` applies the config. Edited files go to `Output/` under the current
   directory unless `--output-dir` is given.
@@ -138,7 +139,7 @@ march_full.atp,Expand Loop,,,c0=<count>; c7=<count>; c8=<count>
 march_full.atp,Expand Repeat,,,c0=<count>; c7=<count>; c8=<count>
 ```
 
-Sample configs for both are in `Sample/Sample_ATP - simple.csv`:
+Sample configs for both are in `Sample/expand_loop/expand_loop - simple.csv`:
 `Sample/expand_loop/counters_preloaded.atp` takes its values from
 User String, and `Sample/expand_loop/counters_set_in_atp.atp` sets its own
 counters, so it needs none.

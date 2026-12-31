@@ -30,6 +30,7 @@ jobs:
         run: |
           python test/config_checks.py
           python test/cli_checks.py
+          python test/expand_loop_check.py
 
   build:
     name: Build
