@@ -1,13 +1,13 @@
 services:
   pae:
-    image: showjimzc/edit_pat_webapp:latest
+    image: ghcr.io/showjim/patautoedit:latest
     pull_policy: always
     container_name: patAutoEditTool
     environment:
       - TZ=Asia/Shanghai
     volumes:
-      - /home/jerry/workDir:/app/workDir
-      - /home/jerry/Output:/app/Output
+      - ./workDir:/app/workDir
+      - ./Output:/app/Output
     restart: always
     ports:
       - 8501:8501

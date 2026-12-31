@@ -27,7 +27,7 @@ from patautoedit.pattern_processor import edit_pattern  # noqa: E402
 
 FIXTURES = os.path.join(REPO, 'Sample', 'expand_loop')
 SAMPLE_ATP = os.path.join(REPO, 'Sample', 'Sample_ATP.atp')
-SIMPLE_CSV = os.path.join(REPO, 'Sample', 'Sample_ATP - simple.csv')
+EXPAND_LOOP_CSV = os.path.join(FIXTURES, 'expand_loop - simple.csv')
 
 _failures = []
 
@@ -122,100 +122,94 @@ def check_modes():
               missing_requirements({"Mode": mode}) == [], missing_requirements({"Mode": mode}))
 
 
-# --- loop_repeat_mto: one counter, two loops, two counter repeats ------------
+# --- loop_repeat: one counter, two loops, two counter repeats ------------
 
-def check_loop_repeat_mto():
-    src = os.path.join(FIXTURES, 'loop_repeat_mto.atp')
+def check_loop_repeat():
+    src = os.path.join(FIXTURES, 'loop_repeat.atp')
 
     el = run_chain(src, ['Expand Loop'])
-    check('loop_repeat_mto Expand Loop succeeds', el.ok, el.errors())
+    check('loop_repeat Expand Loop succeeds', el.ok, el.errors())
     if el.ok:
-        check('loop_repeat_mto Expand Loop: 261 vectors', len(el.vectors()) == 261, len(el.vectors()))
-        check('loop_repeat_mto Expand Loop: module becomes vm_vector',
+        check('loop_repeat Expand Loop: 261 vectors', len(el.vectors()) == 261, len(el.vectors()))
+        check('loop_repeat Expand Loop: module becomes vm_vector',
               el.count(r'^\s*vm_vector\b') == 1 and el.count(r'srm_vector') == 0)
-        check('loop_repeat_mto Expand Loop: no loop / end_loop left',
+        check('loop_repeat Expand Loop: no loop / end_loop left',
               el.count(r'\bloop\b') == 0 and el.count(r'\bend_loop\b') == 0)
-        check('loop_repeat_mto Expand Loop: both repeat c0 stay', el.count(r'\brepeat c0\b') == 2)
-        check('loop_repeat_mto Expand Loop: set_msb and set c0 stay because repeat c0 still needs c0',
+        check('loop_repeat Expand Loop: both repeat c0 stay', el.count(r'\brepeat c0\b') == 2)
+        check('loop_repeat Expand Loop: set_msb and set c0 stay because repeat c0 still needs c0',
               el.count(r'\bset_msb\b') == 1 and el.count(r'\bset c0\b') == 1)
-        check('loop_repeat_mto Expand Loop: end_loop labels dropped',
+        check('loop_repeat Expand Loop: end_loop labels dropped',
               el.count(r'pass_a:') == 0 and el.count(r'pass_b:') == 0)
-        check('loop_repeat_mto Expand Loop: warns once that MTO lines in vm_vector cannot compile',
-              el.warnings().count('MTO lines kept in a vm_vector module') == 1, el.warnings())
+        check('loop_repeat Expand Loop: no MTO warning when no MTO lines are present',
+              'MTO lines kept' not in el.warnings(), el.warnings())
 
     er = run_chain(src, ['Expand Repeat'])
-    check('loop_repeat_mto Expand Repeat succeeds', er.ok, er.errors())
+    check('loop_repeat Expand Repeat succeeds', er.ok, er.errors())
     if er.ok:
         # 9 source vectors, two of them repeat c0: 7 + 2 x 64.
-        check('loop_repeat_mto Expand Repeat: 135 vectors', len(er.vectors()) == 135, len(er.vectors()))
-        check('loop_repeat_mto Expand Repeat: module stays srm_vector', er.count(r'^\s*srm_vector\b') == 1)
-        check('loop_repeat_mto Expand Repeat: no repeat c0 left', er.count(r'\brepeat\s+c\d') == 0)
-        check('loop_repeat_mto Expand Repeat: loops stay', er.count(r'\bloop c0\b') == 2)
-        check('loop_repeat_mto Expand Repeat: set_msb and set c0 stay because loop c0 still needs c0',
+        check('loop_repeat Expand Repeat: 135 vectors', len(er.vectors()) == 135, len(er.vectors()))
+        check('loop_repeat Expand Repeat: module stays srm_vector', er.count(r'^\s*srm_vector\b') == 1)
+        check('loop_repeat Expand Repeat: no repeat c0 left', er.count(r'\brepeat\s+c\d') == 0)
+        check('loop_repeat Expand Repeat: loops stay', er.count(r'\bloop c0\b') == 2)
+        check('loop_repeat Expand Repeat: set_msb and set c0 stay because loop c0 still needs c0',
               er.count(r'\bset_msb\b') == 1 and er.count(r'\bset c0\b') == 1)
-        check('loop_repeat_mto Expand Repeat: end_loop labels stay',
+        check('loop_repeat Expand Repeat: end_loop labels stay',
               er.count(r'^pass_a:') == 1 and er.count(r'^pass_b:') == 1)
-        check('loop_repeat_mto Expand Repeat: stays SRM, so no MTO warning',
+        check('loop_repeat Expand Repeat: stays SRM, so no MTO warning',
               'MTO lines kept' not in er.warnings(), er.warnings())
 
     ep = run_chain(src, ['Expand Pattern'])
-    check('loop_repeat_mto Expand Pattern is byte-identical to Expand Repeat',
+    check('loop_repeat Expand Pattern is byte-identical to Expand Repeat',
           er.ok and ep.ok and ep.text == er.text)
 
     both = run_chain(src, ['Expand Loop', 'Expand Repeat'])
     rev = run_chain(src, ['Expand Repeat', 'Expand Loop'])
-    check('loop_repeat_mto Expand Loop -> Expand Repeat succeeds', both.ok, both.errors())
-    check('loop_repeat_mto Expand Repeat -> Expand Loop succeeds', rev.ok, rev.errors())
+    check('loop_repeat Expand Loop -> Expand Repeat succeeds', both.ok, both.errors())
+    check('loop_repeat Expand Repeat -> Expand Loop succeeds', rev.ok, rev.errors())
     if both.ok and rev.ok:
-        check('loop_repeat_mto both modes: 387 vectors', len(both.vectors()) == 387, len(both.vectors()))
-        check('loop_repeat_mto both modes: either order is byte-identical', both.text == rev.text)
-        check('loop_repeat_mto both modes: no loop, end_loop, repeat cX, set or set_msb left',
+        check('loop_repeat both modes: 387 vectors', len(both.vectors()) == 387, len(both.vectors()))
+        check('loop_repeat both modes: either order is byte-identical', both.text == rev.text)
+        check('loop_repeat both modes: no loop, end_loop, repeat cX, set or set_msb left',
               both.count(r'\b(loop|end_loop|set_msb)\b') == 0
               and both.count(r'\brepeat\s+c\d') == 0 and both.count(r'\bset\s+c\d') == 0)
-        # One mto line per executed vector that had one: five such vectors, each
-        # run 64 times, plus the jam_reg line before the first set.
-        check('loop_repeat_mto both modes: every expanded copy keeps its mto line',
-              both.count(r'^\(mto') == 5 * 64 + 1, both.count(r'^\(mto'))
-        check('loop_repeat_mto both modes: the (mto = dset 1 ) line appears once per loop-1 iteration',
-              both.count(r'^\(mto = dset 1 \)') == 64, both.count(r'^\(mto = dset 1 \)'))
 
 
-# --- nested_loops_mto: nested loops, two counters, opcodes combined with stv -
+# --- nested_loops: nested loops, two counters, opcodes combined with stv -
 
-def check_nested_loops_mto():
-    src = os.path.join(FIXTURES, 'nested_loops_mto.atp')
+def check_nested_loops():
+    src = os.path.join(FIXTURES, 'nested_loops.atp')
     original = source_text(src)
 
     el = run_chain(src, ['Expand Loop'])
-    check('nested_loops_mto Expand Loop succeeds', el.ok, el.errors())
+    check('nested_loops Expand Loop succeeds', el.ok, el.errors())
     if el.ok:
-        check('nested_loops_mto Expand Loop: 149 vectors', len(el.vectors()) == 149, len(el.vectors()))
-        check('nested_loops_mto Expand Loop: module becomes vm_vector',
+        check('nested_loops Expand Loop: 149 vectors', len(el.vectors()) == 149, len(el.vectors()))
+        check('nested_loops Expand Loop: module becomes vm_vector',
               el.count(r'^\s*vm_vector\b') == 1 and el.count(r'srm_vector') == 0)
-        check('nested_loops_mto Expand Loop: no loop, end_loop, set or set_msb left',
+        check('nested_loops Expand Loop: no loop, end_loop, set or set_msb left',
               el.count(r'\b(loop|end_loop|set_msb)\b') == 0 and el.count(r'\bset\s+c\d') == 0)
         # set c1 8, stv (1) + outer_rd body: 4 x (1 + 8 x 2 + 1), all stv.
         stv = [v for v in el.vectors() if 'stv' in v.split('>')[0]]
-        check('nested_loops_mto Expand Loop: stv kept on every vector that had it',
+        check('nested_loops Expand Loop: stv kept on every vector that had it',
               len(stv) == 1 + 4 * 18, len(stv))
-        check('nested_loops_mto Expand Loop: "set c1 8, stv" becomes "stv"',
+        check('nested_loops Expand Loop: "set c1 8, stv" becomes "stv"',
               any(v.split('>')[0].strip() == 'stv' and 'XXXXXXXX' in v for v in el.vectors()))
-        check('nested_loops_mto Expand Loop: full-line comments in the body are dropped',
+        check('nested_loops Expand Loop: full-line comments in the body are dropped',
               '// Phase 1' not in el.text and '// Phase 2' not in el.text)
-        check('nested_loops_mto Expand Loop: header comments kept',
+        check('nested_loops Expand Loop: header comments kept',
               '// Synthetic nested loops pattern' in el.text)
-        check('nested_loops_mto Expand Loop: module name kept', 'nested_loop_mod' in el.text)
+        check('nested_loops Expand Loop: module name kept', 'nested_loop_mod' in el.text)
 
     er = run_chain(src, ['Expand Repeat'])
-    check('nested_loops_mto Expand Repeat succeeds', er.ok, er.errors())
+    check('nested_loops Expand Repeat succeeds', er.ok, er.errors())
     if er.ok:
-        check('nested_loops_mto Expand Repeat: nothing to expand, vector count unchanged',
+        check('nested_loops Expand Repeat: nothing to expand, vector count unchanged',
               len(er.vectors()) == len(Run(original, []).vectors()))
-        check('nested_loops_mto Expand Repeat: stays srm_vector', er.count(r'^\s*srm_vector\b') == 1)
+        check('nested_loops Expand Repeat: stays srm_vector', er.count(r'^\s*srm_vector\b') == 1)
 
     both = run_chain(src, ['Expand Loop', 'Expand Repeat'])
     rev = run_chain(src, ['Expand Repeat', 'Expand Loop'])
-    check('nested_loops_mto either order is byte-identical', both.ok and rev.ok and both.text == rev.text)
+    check('nested_loops either order is byte-identical', both.ok and rev.ok and both.text == rev.text)
 
 
 # --- synthetic cases ---------------------------------------------------------
@@ -294,6 +288,30 @@ def check_synthetic():
     if r.ok:
         check('label above repeat cX: written once', r.count(r'^lbl:') == 1, r.count(r'^lbl:'))
         check('label above repeat cX: 2 + 3 + 1 vectors', len(r.vectors()) == 6, len(r.vectors()))
+
+    # MTO lines are kept on every expanded copy; Expand Loop warns once, Expand Repeat does not.
+    mto_atp = srm(
+        'set_msb 3       > t 0 ;\n'
+        'set c0 3        > t 0 ;\n'
+        'top:\n'
+        '(mto = xa inc )\n'
+        'loop c0         > t 1 ;\n'
+        '(mto = dset 1 )\n'
+        'end_loop top    > t 0 ;\n'
+        '(mto = xa inc )\n'
+        'repeat c0       > t H ;\n'
+        'halt            > t 0 ;\n',
+        header='import tset t;\n\ninstruments = {\n    mto ;\n}\n\n')
+    el = run_text(mto_atp, ['Expand Loop'])
+    er = run_text(mto_atp, ['Expand Repeat'])
+    both = run_text(mto_atp, ['Expand Loop', 'Expand Repeat'])
+    check('MTO synthetic: Expand Loop warns once about MTO in vm_vector',
+          el.ok and el.warnings().count('MTO lines kept in a vm_vector module') == 1, el.warnings())
+    check('MTO synthetic: Expand Repeat stays SRM with no MTO warning',
+          er.ok and 'MTO lines kept' not in er.warnings(), er.warnings())
+    check('MTO synthetic: every expanded copy keeps its MTO line',
+          both.ok and both.count(r'^\(mto') == 3 * 3 and both.count(r'^\(mto = dset 1 \)') == 3,
+          both.count(r'^\(mto') if both.ok else both.errors())
 
 
 # --- nothing to expand -------------------------------------------------------
@@ -505,11 +523,11 @@ def check_preloaded_counters():
 # --- the samples shipped in Sample/expand_loop, run from the sample CSV -------
 
 def run_sample_rows(name):
-    """Run the rows Sample_ATP - simple.csv has for Sample/expand_loop/<name>.
+    """Run the rows expand_loop - simple.csv has for Sample/expand_loop/<name>.
 
     Returns (the rows' modes, the Run), so the check proves the CSV rows and
     the sample file work together the way the README says."""
-    ops = [op for op in analyse_merge_config(SIMPLE_CSV, Logger()) if op['ATPFile'] == name]
+    ops = [op for op in analyse_merge_config(EXPAND_LOOP_CSV, Logger()) if op['ATPFile'] == name]
     cwd = os.getcwd()
     work = tempfile.mkdtemp(prefix='pae_sample_')
     try:
@@ -550,28 +568,25 @@ def check_samples():
               r.warnings() + r.infos())
 
     # Counters the test program loads: values come from User String.
-    modes, r = run_sample_rows('counters_preloaded_mto.atp')
-    check('sample CSV: counters_preloaded_mto.atp runs Expand Loop then Expand Repeat',
+    modes, r = run_sample_rows('counters_preloaded.atp')
+    check('sample CSV: counters_preloaded.atp runs Expand Loop then Expand Repeat',
           modes == ['Expand Loop', 'Expand Repeat'], modes)
-    check('sample counters_preloaded_mto.atp expands with the CSV User String', r.ok, r.errors())
+    check('sample counters_preloaded.atp expands with the CSV User String', r.ok, r.errors())
     if r.ok:
         # repeat 2 (2) + jam + 4 x (1 + repeat c7 x 3 + 1) + jam + 4 x (1 + repeat c8 x 2 + 1) + halt.
-        check('sample counters_preloaded_mto.atp: 41 vectors', len(r.vectors()) == 41, len(r.vectors()))
+        check('sample counters_preloaded.atp: 41 vectors', len(r.vectors()) == 41, len(r.vectors()))
         fields = sorted({v.split('>')[0].strip() for v in r.vectors()})
-        check('sample counters_preloaded_mto.atp: no loop or repeat left on a vector',
+        check('sample counters_preloaded.atp: no loop or repeat left on a vector',
               fields == ['', 'halt'], fields)
-        # Two jam lines, plus the inc line on each of the 4 write and 4 read passes.
-        check('sample counters_preloaded_mto.atp: 10 MTO lines',
-              r.count(r'^\(mto') == 10, r.count(r'^\(mto'))
-        check('sample counters_preloaded_mto.atp: warns once about MTO in vm_vector',
-              r.warnings().count('MTO lines kept in a vm_vector module') == 1, r.warnings())
-        check('sample counters_preloaded_mto.atp: each mode names the values it did not use',
+        check('sample counters_preloaded.atp: no MTO warning when no MTO lines are present',
+              'MTO lines kept' not in r.warnings(), r.warnings())
+        check('sample counters_preloaded.atp: each mode names the values it did not use',
               'not used by Expand Loop: c7, c8' in r.infos()
               and 'not used by Expand Repeat: c0' in r.infos(), r.infos())
 
 
 def main():
-    for fn in (check_modes, check_loop_repeat_mto, check_nested_loops_mto, check_synthetic,
+    for fn in (check_modes, check_loop_repeat, check_nested_loops, check_synthetic,
                check_pass_through, check_failures, check_msb_in_loop, check_unread_counters,
                check_preloaded_counters, check_samples):
         print(f'\n--- {fn.__name__} ---')

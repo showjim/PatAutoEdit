@@ -1,4 +1,4 @@
-// Synthetic MTO pattern: one counter (c0) drives both loops and repeats.
+// Synthetic pattern: one counter (c0) drives both loops and repeats.
 import tset idle, rd, wr;
 
 srm_vector ( $tset, en, rw, addr, dq )

@@ -61,8 +61,11 @@ has no automated check, describe how you verified it.
   top to bottom. `README.md` is the source of truth for the format.
 - `Sample/` fixtures and the CSV format are user-facing contracts: ask before
   changing either.
-- Treat `.streamlit/secrets.toml` as local-only; keep it out of commits and do
-  not print its contents.
+- `.streamlit/secrets.toml` is committed on purpose: it holds the web app's
+  consent-gate password (`st.secrets["password"]`), the same word shown in
+  the disclaimer in `PAE_webapp.py`, and `Dockerfile` copies it into the
+  image. It is not a real secret; put real credentials in CI secrets or the
+  environment.
 
 ## Communication
 
