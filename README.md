@@ -139,7 +139,7 @@ march_full.atp,Expand Repeat,,,c0=<count>; c7=<count>; c8=<count>
 ```
 
 Sample configs for both are in `Sample/Sample_ATP - simple.csv`:
-`Sample/expand_loop/counters_preloaded_mto.atp` takes its values from
+`Sample/expand_loop/counters_preloaded.atp` takes its values from
 User String, and `Sample/expand_loop/counters_set_in_atp.atp` sets its own
 counters, so it needs none.
 

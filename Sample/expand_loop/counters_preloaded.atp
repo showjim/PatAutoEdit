@@ -1,8 +1,7 @@
 // Expand Loop + Expand Repeat on counters the test program (VBT) loads before
 // the pattern starts, so this ATP has no set cX. Its rows in
 // Sample/Sample_ATP - simple.csv give the run counts in User String:
-// c0=4; c7=3; c8=2. Expand Loop warns that MTO lines cannot compile in a
-// vm_vector module: the output is input for an MTO data tool.
+// c0=4; c7=3; c8=2.
 import tset inactive, read, write;
 
 srm_vector        ( $tset   , cs, we, oe, addr           , data    )
